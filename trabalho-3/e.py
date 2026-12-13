@@ -10,19 +10,22 @@ def exhaustive_discount(prices, counter=None):
     """
 
     def explore(remaining, groups, leftovers):
+        # remaining: preços ainda não decididos
+        # groups:    quantos trios ainda precisam ser formados
+        # leftovers:    quantos produtos ainda podem ser pagos integralmente
         if groups == 0:
-            return 0  # whatever is left is paid in full
+            return 0     # o que restou é pago integralmente
 
         first, others = remaining[0], remaining[1:]
         best = 0
 
-        # Option 1: the first product is left out of every trio
+        # Opção 1: o primeiro produto fica fora de qualquer trio
         if leftovers > 0:
             best = explore(others, groups, leftovers - 1)
 
-        # Option 2: the first product forms a trio with each pair (j, k), j < k
+        # Opção 2: o primeiro produto forma um trio com cada par (j, k), j < k
         for j, k in combinations(range(len(others)), 2):
-            # lowest price in the trio (exactly 2 comparisons)
+            # menor preço do trio (exatamente 2 comparações)
             lowest = first
             if others[j] < lowest:
                 lowest = others[j]
@@ -31,7 +34,7 @@ def exhaustive_discount(prices, counter=None):
             if counter is not None:
                 counter[0] += 2
 
-            # remove the two partners and solve the remaining subproblem
+            # remove os dois parceiros e resolve o subproblema restante
             new_remaining = others[:j] + others[j + 1:k] + others[k + 1:]
             total = lowest + explore(new_remaining, groups - 1, leftovers)
 
